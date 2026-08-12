@@ -18,7 +18,7 @@ Avvio dell'ambiente di sviluppo (server, queue worker, Vite) in un solo comando:
 composer run dev
 ```
 
-L'app risponde su `http://localhost:8000` (vedi `APP_URL` in `.env`).
+L'app risponde su `http://localhost:8080` (vedi `APP_URL` in `.env`; `composer run dev` avvia `php artisan serve --port=8080` per allinearsi al setup Docker).
 
 ## Setup con Docker
 
