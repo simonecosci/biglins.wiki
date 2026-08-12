@@ -13,11 +13,11 @@
 
 ## Struttura del progetto
 
-- `app/Http/Controllers` — controller Inertia (`CustomerController`, `InvoiceController`, `CountryController`, controller di autenticazione/impostazioni)
-- `app/Models` — `Customer`, `Invoice`, `InvoiceRow`, `Country`, `User` (chiavi primarie **UUID**, tranne `User` che usa un id auto-incrementante)
+- `app/Http/Controllers` — controller Inertia (`CustomerController`, `CompanyController`, `InvoiceController`, `CountryController`, controller di autenticazione/impostazioni)
+- `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Country`, `User` (chiavi primarie **UUID**, tranne `User` che usa un id auto-incrementante)
 - `app/Actions/Fortify` — azioni di autenticazione (Fortify)
 - `resources/js/pages` — pagine Inertia/Vue, organizzate per feature (`invoices/`, `customers/`, `countries/`, `settings/`, `auth/`)
-- `config/company.php` — dati dell'emittente usati nel PDF fattura (file locale, **non versionato**)
+- `app/Models/Company.php` — anagrafica delle aziende emittenti (nome, dati fiscali, logo, azienda predefinita), collegata a `Invoice` tramite `company_id`
 - `docs/superpowers/` — spec e piani di sviluppo delle feature (workflow interno, non fa parte dell'app)
 
 ## Modello dati
@@ -28,7 +28,9 @@ Schema completo in [DATABASE.md](https://github.com/simonecosci/biglins/blob/mai
 User (auth, Fortify: 2FA, passkeys)
 
 Country (1) ──< (N) Customer
+Country (1) ──< (N) Company
 Customer (1) ──< (N) Invoice  [restrictOnDelete: no cancellazione cliente con fatture]
+Company  (1) ──< (N) Invoice  [restrictOnDelete: no cancellazione company con fatture]
 Invoice  (1) ──< (N) InvoiceRow  [cascadeOnDelete: righe eliminate con la fattura]
 ```
 
@@ -43,6 +45,7 @@ Le rotte sono divise per dominio in file separati sotto `routes/`, tutti richies
 |---|---|
 | `web.php` | Home pubblica, dashboard |
 | `settings.php` | Profilo, sicurezza, aspetto |
+| `companies.php` | CRUD aziende emittenti |
 | `countries.php` | CRUD paesi |
 | `customers.php` | CRUD clienti |
 | `invoices.php` | CRUD fatture + anteprima/PDF |

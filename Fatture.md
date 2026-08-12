@@ -33,7 +33,7 @@ Due azioni disponibili per ogni fattura:
 - **Anteprima** (`/invoices/{invoice}/pdf/preview` → vista `invoices.template`): visualizza il PDF direttamente nel browser.
 - **Download PDF** (`/invoices/{invoice}/pdf`): genera e scarica il PDF (libreria `barryvdh/laravel-dompdf`), con nome file basato sul numero fattura.
 
-Il PDF include i dati dell'emittente configurati in `config/company.php` (vedi [Guida rapida](Guida-Rapida#dati-dellemittente-per-il-pdf)) oltre ai dati del cliente e delle righe fattura.
+Il PDF include i dati della [company](Anagrafica-Aziende) collegata alla fattura (`company_id`) oltre ai dati del cliente e delle righe fattura.
 
 ## Duplicazione fattura
 

@@ -2,6 +2,7 @@
 
 * [Guida rapida](Guida-Rapida)
 * [Anagrafica clienti](Anagrafica-Clienti)
+* [Anagrafica aziende](Anagrafica-Aziende)
 * [Fatture](Fatture)
 * [Autenticazione e sicurezza](Autenticazione-e-Sicurezza)
 * [Impostazioni](Impostazioni)

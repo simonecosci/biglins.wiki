@@ -1,6 +1,6 @@
 # Biglins
 
-**Biglins** è un'applicazione web di fatturazione pensata per liberi professionisti: anagrafica clienti, emissione fatture con righe e IVA, numerazione progressiva automatica, anteprima e generazione PDF, duplicazione fattura.
+**Biglins** è un'applicazione web di fatturazione pensata per liberi professionisti: anagrafica clienti, anagrafica aziende emittenti (multi-azienda, con logo), emissione fatture con righe e IVA, numerazione progressiva automatica, anteprima e generazione PDF, duplicazione fattura.
 
 Costruita con **Laravel 13** + **Inertia.js v3** + **Vue 3** (TypeScript), **Tailwind CSS v4**, autenticazione con **Laravel Fortify** (2FA, passkey).
 
@@ -10,6 +10,7 @@ Costruita con **Laravel 13** + **Inertia.js v3** + **Vue 3** (TypeScript), **Tai
 |---|---|
 | [Guida rapida](Guida-Rapida) | Setup locale, Docker, comandi utili |
 | [Anagrafica clienti](Anagrafica-Clienti) | Gestione clienti e paesi |
+| [Anagrafica aziende](Anagrafica-Aziende) | Gestione aziende emittenti, logo, azienda predefinita |
 | [Fatture](Fatture) | Creazione, righe/IVA, numerazione, PDF, duplicazione, ricerca |
 | [Autenticazione e sicurezza](Autenticazione-e-Sicurezza) | Login, registrazione, 2FA, passkey, reset password |
 | [Impostazioni](Impostazioni) | Profilo utente, sicurezza, aspetto |

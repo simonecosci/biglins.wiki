@@ -57,4 +57,4 @@ vendor/bin/pint --dirty --format agent
 
 - Astrazioni speculative, error handling per scenari che non possono verificarsi, feature flag per cose che si possono cambiare direttamente.
 - Eseguire tinker o script di verifica usa e getta quando un test dimostra già il comportamento.
-- Modificare `config/company.php` senza motivo: contiene i dati reali dell'entità di fatturazione ed è intenzionalmente escluso da git.
+- Caricare un logo aziendale reale in ambienti condivisi/demo: i file finiscono in `public/images/companies/`, non versionato di proposito per gli asset caricati dagli utenti.
