@@ -9,13 +9,15 @@ Ogni fattura appartiene a un [cliente](Anagrafica-Clienti) ed è composta da una
 | Campo | Note |
 |---|---|
 | `description` | Obbligatorio |
+| `quantity` | Quantità (`decimal(10,2)`, default `1`), moltiplicata per `price` |
 | `price` | Importo unitario (`decimal(10,2)`) |
-| `vat_rate` | Aliquota IVA in percentuale (`decimal(5,2)`), applicata al `price` |
+| `vat_rate` | Aliquota IVA in percentuale (`decimal(5,2)`), applicata a `price * quantity` |
+| `expiration_date` | Opzionale — presente solo se la riga è un **servizio a rinnovo** (dominio, hosting, manutenzione...), vedi [sotto](#servizi-a-rinnovo-scadenziario) |
 
 I totali della fattura non sono colonne salvate ma **calcolati al volo** dal modello `Invoice` a partire dalle righe:
 
-- **Subtotale** = somma dei `price` di tutte le righe
-- **IVA totale** = somma di `price * vat_rate / 100` per ogni riga
+- **Subtotale** = somma di `price * quantity` di tutte le righe
+- **IVA totale** = somma di `price * quantity * vat_rate / 100` per ogni riga
 - **Totale** = subtotale + IVA totale
 
 Altri campi della fattura: `invoice_date` (data), `paid` (booleana, pagata/non pagata), `note` (testo libero opzionale), `language`.
@@ -34,6 +36,16 @@ Due azioni disponibili per ogni fattura:
 - **Download PDF** (`/invoices/{invoice}/pdf`): genera e scarica il PDF (libreria `barryvdh/laravel-dompdf`), con nome file basato sul numero fattura.
 
 Il PDF include i dati della [company](Anagrafica-Aziende) collegata alla fattura (`company_id`) oltre ai dati del cliente e delle righe fattura.
+
+## Servizi a rinnovo (scadenziario)
+
+Ogni riga fattura può essere marcata come **servizio a rinnovo** spuntando la checkbox "A rinnovo" nel form: compare così il campo **data di scadenza** (facoltativo, es. scadenza dominio/hosting/manutenzione). Se la checkbox non è spuntata, la riga resta una normale voce di fattura senza scadenza.
+
+Una riga con scadenza ha anche uno stato interno (`subscription_status`): **attiva** o **annullata**. Di default è sempre attiva; nel form di modifica di una fattura esistente, per le righe già con scadenza compare una seconda checkbox "Attivo" che permette di **annullare o riattivare** la riga direttamente da lì, senza passare dalla Dashboard.
+
+Le righe attive con scadenza alimentano il widget **Scadenziario** nella Dashboard, che raggruppa per fattura i servizi in scadenza/scaduti e permette di rinnovarli o annullarli in un click — vedi la pagina [Dashboard](Dashboard).
+
+Rimuovere una riga dal form (icona cestino) chiede sempre conferma prima di eliminarla.
 
 ## Duplicazione fattura
 

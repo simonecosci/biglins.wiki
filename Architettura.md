@@ -13,8 +13,9 @@
 
 ## Struttura del progetto
 
-- `app/Http/Controllers` — controller Inertia (`CustomerController`, `CompanyController`, `InvoiceController`, `CountryController`, controller di autenticazione/impostazioni)
+- `app/Http/Controllers` — controller Inertia (`CustomerController`, `CompanyController`, `InvoiceController`, `SubscriptionController`, `DashboardController`, `CountryController`, controller di autenticazione/impostazioni)
 - `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Country`, `User` (chiavi primarie **UUID**, tranne `User` che usa un id auto-incrementante)
+- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persistito su `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, calcolato al volo, non persistito), `ProductType`
 - `app/Actions/Fortify` — azioni di autenticazione (Fortify)
 - `resources/js/pages` — pagine Inertia/Vue, organizzate per feature (`invoices/`, `customers/`, `countries/`, `settings/`, `auth/`)
 - `app/Models/Company.php` — anagrafica delle aziende emittenti (nome, dati fiscali, logo, azienda predefinita), collegata a `Invoice` tramite `company_id`
@@ -36,6 +37,7 @@ Invoice  (1) ──< (N) InvoiceRow  [cascadeOnDelete: righe eliminate con la fa
 
 - `Invoice.number`: generato automaticamente, formato `{anno}-{sequenza 4 cifre}`, resettato ogni anno — vedi [Fatture](Fatture#numerazione-progressiva-automatica).
 - `Invoice.subtotal`, `vat_total`, `total`: **attributi calcolati** dal modello a partire dalle righe, non colonne.
+- `InvoiceRow.expiration_date` / `subscription_status`: campi opzionali per i [servizi a rinnovo](Fatture#servizi-a-rinnovo-scadenziario); `InvoiceRow.expiration_urgency` è un accessor calcolato (non persistito) che deriva lo stato temporale (`expired`/`expiring_soon`/`upcoming`) dalla data di scadenza. `InvoiceRow` **non ha una colonna `company_id`** propria: l'isolamento multi-company per queste query passa sempre dalla relazione `invoice.company_id`.
 
 ## Routing
 
@@ -49,6 +51,7 @@ Le rotte sono divise per dominio in file separati sotto `routes/`, tutti richies
 | `countries.php` | CRUD paesi |
 | `customers.php` | CRUD clienti |
 | `invoices.php` | CRUD fatture + anteprima/PDF |
+| `subscriptions.php` | Rinnovo/annullamento servizi a rinnovo (scadenziario) |
 
 Tutte le rotte applicative (tranne la home pubblica) sono protette da middleware `auth` (+ `verified` dove serve la verifica email).
 
