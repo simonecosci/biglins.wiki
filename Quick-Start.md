@@ -18,7 +18,7 @@ Start the dev environment (server, queue worker, Vite) with a single command:
 composer run dev
 ```
 
-The app runs at `http://localhost:8080` (see `APP_URL` in `.env`; `composer run dev` starts `php artisan serve --port=8080` to match the Docker setup).
+The app runs at `http://localhost` (see `APP_URL` in `.env`; `composer run dev` starts `php artisan serve --port=8080` to match the Docker setup).
 
 ## Docker Setup
 
@@ -27,7 +27,7 @@ docker compose up -d --build
 docker compose run --rm app php artisan migrate --force   # first run only
 ```
 
-The app runs at `http://localhost:8080` (port configurable via `APP_PORT` in `.env`). The image uses PHP-FPM + nginx + queue worker on Debian trixie, managed by supervisord (see `Dockerfile` and `docker-compose.yml` in the repository).
+The app runs at `http://localhost` (port configurable via `APP_PORT` in `.env`). The image uses PHP-FPM + nginx + queue worker on Debian trixie, managed by supervisord (see `Dockerfile` and `docker-compose.yml` in the repository).
 
 ### HTTPS
 
@@ -42,7 +42,7 @@ Set `SSL_MODE` in `.env` to terminate TLS at nginx (default `none` — HTTP only
 
 HTTPS is served on `${APP_HTTPS_PORT:-8443}` (host) → `:8443` (container).
 
-`certbot` and `custom` require a real `APP_URL` set in `.env` (not the default `http://localhost:8080`), since the certificate domain is derived from its host.
+`certbot` and `custom` require a real `APP_URL` set in `.env` (not the default `http://localhost`), since the certificate domain is derived from its host.
 
 ## Running rootless
 
@@ -56,7 +56,7 @@ The image also auto-detects whether it's running as root or as an arbitrary non-
 Example with plain `docker run`:
 
 ```bash
-docker run --user 1000:0 -p 8080:8080 -p 8443:8443 --env-file .env simonecosci/biglins
+docker run --user 1000:0 -p 80:8080 -p 443:8443 --env-file .env simonecosci/biglins
 ```
 
 On Kubernetes/OpenShift, set `securityContext.runAsUser` to any UID and `securityContext.runAsGroup: 0` (OpenShift's default restricted SCC does this automatically, so most deployments need no `securityContext` at all).
