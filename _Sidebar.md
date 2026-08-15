@@ -4,6 +4,7 @@
 * [Customers](Customers)
 * [Companies](Companies)
 * [Invoices](Invoices)
+* [Estimations](Estimations)
 * [Dashboard](Dashboard)
 * [Authentication and Security](Authentication-and-Security)
 * [Settings](Settings)

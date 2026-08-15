@@ -13,11 +13,11 @@
 
 ## Project structure
 
-- `app/Http/Controllers` — Inertia controllers (`CustomerController`, `CompanyController`, `InvoiceController`, `SubscriptionController`, `DashboardController`, `CountryController`, authentication/settings controllers)
-- `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Country`, `User` (**UUID** primary keys, except `User` which uses an auto-incrementing id)
-- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persisted on `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, computed on the fly, not persisted), `ProductType`, `InvoiceType` (`invoice`/`credit_note`, persisted on `invoices`)
+- `app/Http/Controllers` — Inertia controllers (`CustomerController`, `CompanyController`, `InvoiceController`, `EstimationController`, `EstimationAttachmentController`, `SubscriptionController`, `DashboardController`, `CountryController`, authentication/settings controllers)
+- `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Estimation`, `EstimationRow`, `Attachment` (generic, polymorphic), `Country`, `User` (**UUID** primary keys, except `User` which uses an auto-incrementing id)
+- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persisted on `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, computed on the fly, not persisted), `ProductType`, `InvoiceType` (`invoice`/`credit_note`, persisted on `invoices`), `EstimationStatus` (`pending`/`accepted`/`rejected`, persisted on `estimations`)
 - `app/Actions/Fortify` — authentication actions (Fortify)
-- `resources/js/pages` — Inertia/Vue pages, organized by feature (`invoices/`, `customers/`, `countries/`, `settings/`, `auth/`)
+- `resources/js/pages` — Inertia/Vue pages, organized by feature (`invoices/`, `estimations/`, `customers/`, `countries/`, `settings/`, `auth/`)
 - `app/Models/Company.php` — issuing-company records (name, tax data, logo, default company), linked to `Invoice` via `company_id`
 - `docs/superpowers/` — feature specs and development plans (internal workflow, not part of the app)
 
@@ -60,6 +60,7 @@ Routes are split by domain into separate files under `routes/`, all required by 
 | `countries.php` | Countries CRUD |
 | `customers.php` | Customers CRUD |
 | `invoices.php` | Invoices CRUD + preview/PDF |
+| `estimations.php` | Estimations CRUD + preview/PDF/ZIP, attachments, markdown preview, convert to invoice |
 | `subscriptions.php` | Renew/cancel recurring services (renewal schedule) |
 
 All application routes (except the public home) are protected by the `auth` middleware (+ `verified` where email verification is required).
