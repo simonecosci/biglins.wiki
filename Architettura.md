@@ -15,7 +15,7 @@
 
 - `app/Http/Controllers` — controller Inertia (`CustomerController`, `CompanyController`, `InvoiceController`, `SubscriptionController`, `DashboardController`, `CountryController`, controller di autenticazione/impostazioni)
 - `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Country`, `User` (chiavi primarie **UUID**, tranne `User` che usa un id auto-incrementante)
-- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persistito su `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, calcolato al volo, non persistito), `ProductType`
+- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persistito su `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, calcolato al volo, non persistito), `ProductType`, `InvoiceType` (`invoice`/`credit_note`, persistito su `invoices`)
 - `app/Actions/Fortify` — azioni di autenticazione (Fortify)
 - `resources/js/pages` — pagine Inertia/Vue, organizzate per feature (`invoices/`, `customers/`, `countries/`, `settings/`, `auth/`)
 - `app/Models/Company.php` — anagrafica delle aziende emittenti (nome, dati fiscali, logo, azienda predefinita), collegata a `Invoice` tramite `company_id`
@@ -38,6 +38,15 @@ Invoice  (1) ──< (N) InvoiceRow  [cascadeOnDelete: righe eliminate con la fa
 - `Invoice.number`: generato automaticamente, formato `{anno}-{sequenza 4 cifre}`, resettato ogni anno — vedi [Fatture](Fatture#numerazione-progressiva-automatica).
 - `Invoice.subtotal`, `vat_total`, `total`: **attributi calcolati** dal modello a partire dalle righe, non colonne.
 - `InvoiceRow.expiration_date` / `subscription_status`: campi opzionali per i [servizi a rinnovo](Fatture#servizi-a-rinnovo-scadenziario); `InvoiceRow.expiration_urgency` è un accessor calcolato (non persistito) che deriva lo stato temporale (`expired`/`expiring_soon`/`upcoming`) dalla data di scadenza. `InvoiceRow` **non ha una colonna `company_id`** propria: l'isolamento multi-company per queste query passa sempre dalla relazione `invoice.company_id`.
+
+## Modale di conferma
+
+Ogni azione distruttiva della UI (eliminare una fattura, un'azienda, un cliente, un prodotto, un preventivo o un allegato; rimuovere una riga di fattura/preventivo; annullare un servizio a rinnovo) passa da un unico modale di conferma condiviso, invece del `confirm()` nativo del browser:
+
+- `resources/js/lib/confirmDialog.ts` — un piccolo singleton reattivo che espone `confirmDialog(message, title?): Promise<boolean>`, risolta quando l'utente sceglie Conferma/Annulla (o chiude il modale).
+- `resources/js/components/ConfirmDialog.vue` — il modale vero e proprio (basato sui primitivi `Dialog` esistenti), montato una sola volta a livello di app sia in `AppSidebarLayout.vue` che in `AppHeaderLayout.vue`, accanto al toast `<Toaster />`.
+
+I punti di chiamata fanno semplicemente `await confirmDialog(t('...'))` al posto del precedente `confirm(...)`.
 
 ## Routing
 

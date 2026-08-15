@@ -22,6 +22,16 @@ Invoice totals are not stored columns but **computed on the fly** by the `Invoic
 
 Other invoice fields: `invoice_date` (date), `paid` (boolean, paid/unpaid), `note` (optional free text), `language`.
 
+## Document type: invoice or credit note
+
+Every invoice has a `type`: **Invoice** (default) or **Credit Note**, selectable from the form. A credit note is meant to reverse a previous invoice (fully or partially):
+
+- You still type row prices as **positive** numbers, same as a regular invoice.
+- On save, the app stores those prices as **negative** for a credit note, so `subtotal`, `vat_total` and `total` all come out negative — this is what a credit note is supposed to look like.
+- Editing an existing credit note shows the prices back as positive in the form (the sign flip is purely a storage/display detail); duplicating a credit note carries over its type.
+- Invoices and credit notes share the **same sequential numbering** — there's no separate counter.
+- The generated PDF/preview title switches to "Credit Note" (translated per invoice language) instead of "Invoice".
+
 ## Automatic Sequential Numbering
 
 The invoice number (`number`) is generated automatically on creation, in the format **`{year}-{4-digit sequence}`** (e.g. `2026-0001`), and is **unique**. The sequence **restarts at 1 every new year** (`Invoice::nextNumber()`): it looks up the last number with the current year's prefix and increments it by 1.
@@ -45,7 +55,7 @@ A row with an expiration date also has an internal state (`subscription_status`)
 
 Active rows with an expiration date feed the **Renewal Schedule** widget on the Dashboard, which groups expiring/expired services by invoice and lets you renew or cancel them in one click — see the [Dashboard](Dashboard) page.
 
-Removing a row from the form (trash icon) always asks for confirmation before deleting it.
+Removing a row from the form (trash icon) always asks for confirmation before deleting it, via the app's shared confirmation dialog (see [Deletion](#deletion)).
 
 ## Invoice duplication
 
@@ -57,4 +67,4 @@ The invoice list (`/invoices`) supports full-text search on **invoice number** a
 
 ## Deletion
 
-Deleting an invoice automatically deletes all of its rows (`cascadeOnDelete`).
+Deleting an invoice always asks for confirmation first, through the app-wide confirmation dialog (a proper modal, not the browser's native `confirm()` popup — see [Architecture](Architecture#confirmation-dialog)). Confirming deletes the invoice and automatically deletes all of its rows (`cascadeOnDelete`).

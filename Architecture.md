@@ -15,7 +15,7 @@
 
 - `app/Http/Controllers` — Inertia controllers (`CustomerController`, `CompanyController`, `InvoiceController`, `SubscriptionController`, `DashboardController`, `CountryController`, authentication/settings controllers)
 - `app/Models` — `Customer`, `Company`, `Invoice`, `InvoiceRow`, `Country`, `User` (**UUID** primary keys, except `User` which uses an auto-incrementing id)
-- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persisted on `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, computed on the fly, not persisted), `ProductType`
+- `app/Enums` — `SubscriptionStatus` (`active`/`cancelled`, persisted on `invoice_rows`), `ExpirationUrgency` (`expired`/`expiring_soon`/`upcoming`, computed on the fly, not persisted), `ProductType`, `InvoiceType` (`invoice`/`credit_note`, persisted on `invoices`)
 - `app/Actions/Fortify` — authentication actions (Fortify)
 - `resources/js/pages` — Inertia/Vue pages, organized by feature (`invoices/`, `customers/`, `countries/`, `settings/`, `auth/`)
 - `app/Models/Company.php` — issuing-company records (name, tax data, logo, default company), linked to `Invoice` via `company_id`
@@ -38,6 +38,15 @@ Invoice  (1) ──< (N) InvoiceRow  [cascadeOnDelete: rows deleted with the inv
 - `Invoice.number`: generated automatically, format `{year}-{4-digit sequence}`, reset every year — see [Invoices](Invoices#automatic-sequential-numbering).
 - `Invoice.subtotal`, `vat_total`, `total`: **computed attributes** derived by the model from its rows, not columns.
 - `InvoiceRow.expiration_date` / `subscription_status`: optional fields for [recurring services](Invoices#recurring-services-renewal-schedule); `InvoiceRow.expiration_urgency` is a computed accessor (not persisted) that derives the temporal status (`expired`/`expiring_soon`/`upcoming`) from the expiration date. `InvoiceRow` **doesn't have its own `company_id` column**: multi-company isolation for these queries always goes through the `invoice.company_id` relationship.
+
+## Confirmation dialog
+
+Every destructive action in the UI (deleting an invoice, company, customer, product, estimate or attachment; removing an invoice/estimate row; cancelling a recurring service) goes through a single shared confirmation modal instead of the browser's native `confirm()`:
+
+- `resources/js/lib/confirmDialog.ts` — a small reactive singleton exposing `confirmDialog(message, title?): Promise<boolean>`, resolved when the user picks Confirm/Cancel (or dismisses the dialog).
+- `resources/js/components/ConfirmDialog.vue` — the modal itself (built on the existing `Dialog` primitives), mounted once app-wide in both `AppSidebarLayout.vue` and `AppHeaderLayout.vue`, next to the toast `<Toaster />`.
+
+Call sites just `await confirmDialog(t('...'))` where they used to call `confirm(...)`.
 
 ## Routing
 
