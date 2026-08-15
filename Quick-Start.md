@@ -40,7 +40,7 @@ Set `SSL_MODE` in `.env` to terminate TLS at nginx (default `none` — HTTP only
 | `certbot` | Let's Encrypt certificate via HTTP-01, auto-renewed daily. Requires `APP_URL` to be a publicly reachable domain and `CERTBOT_EMAIL` to be set. |
 | `custom` | Bring your own certificate: place `fullchain.pem`/`privkey.pem` issued by your own CA into the `certs` volume under `custom/` before starting the container. |
 
-HTTPS is served on `${APP_HTTPS_PORT:-8443}` (host) → `:8443` (container).
+HTTPS is served on `443` (host) → `:8443` (container).
 
 `certbot` and `custom` require a real `APP_URL` set in `.env` (not the default `http://localhost`), since the certificate domain is derived from its host.
 
@@ -71,6 +71,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    user: 1001:0              # needed only if it should run rootless
     logging:
       options:
         max-size: '10m'
