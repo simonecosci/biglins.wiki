@@ -68,22 +68,26 @@ On Kubernetes/OpenShift, set `securityContext.runAsUser` to any UID and `securit
 ```yaml
 services:
   app:
-    image: simonecosci/biglins:latest
-    user: 1001:0                    # only needed if in a rootless environment
-    ports:
-      - '80:8080'
-      - '443:8443'                  # only needed if SSL_MODE is not none
+    build:
+      context: .
+      dockerfile: Dockerfile
     logging:
       options:
-        max-size: "10m"
-        max-file: "3"
-    env_file: 
-      - .env                        # cp env.example .env
+        max-size: '10m'
+        max-file: '3'
+    ports:
+      - '80:8080'
+      - '443:8443'
+    env_file:
+      - .env
+    environment:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
     volumes:
       - storage:/app/storage
       - database:/data
       - logos:/app/public/images/companies
-      - certs:/certs               # only needed if SSL_MODE is not none
+      - certs:/certs
     restart: unless-stopped
 
 volumes:
