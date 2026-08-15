@@ -63,6 +63,36 @@ On Kubernetes/OpenShift, set `securityContext.runAsUser` to any UID and `securit
 
 **Caveat:** for `storage`/`database`/`certs` backed by a fresh Docker/Podman named volume, the image's baked permissions carry over automatically on first mount. Kubernetes PersistentVolumeClaims don't get this treatment — if your storage provisioner doesn't already grant group-0 write access, set a matching `fsGroup` in the pod's `securityContext`.
 
+## Quick start with Docker Compose (recommended)
+
+```yaml
+services:
+  app:
+    image: simonecosci/biglins:latest
+    user: 1001:0                    # only needed if in a rootless environment
+    ports:
+      - '80:8080'
+      - '443:8443'                  # only needed if SSL_MODE is not none
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file: 
+      - .env                        # cp env.example .env
+    volumes:
+      - storage:/app/storage
+      - database:/data
+      - logos:/app/public/images/companies
+      - certs:/certs               # only needed if SSL_MODE is not none
+    restart: unless-stopped
+
+volumes:
+  storage:
+  database:
+  logos:
+  certs:
+```
+
 ## Issuer data for the PDF
 
 The data of the entity issuing invoices (name, VAT number, address, IBAN, logo) is managed from within the app itself, under **Companies** (`/companies`) — no longer via a configuration file. On first run, create at least one company from the UI; the first one created automatically becomes the default, preselected when creating a new invoice. See [Companies](Companies) for details.
