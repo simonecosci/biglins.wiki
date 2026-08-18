@@ -16,6 +16,7 @@ Built with **Laravel 13** + **Inertia.js v3** + **Vue 3** (TypeScript), **Tailwi
 | [Dashboard](Dashboard) | Year-to-date revenue, renewal schedule for recurring services |
 | [Authentication and Security](Authentication-and-Security) | Login, registration, 2FA, passkeys, password reset |
 | [Settings](Settings) | User profile, security, appearance |
+| [MCP Server](MCP-Server) | AI agent integration: available tools, desktop (local) and Docker (API token) setup |
 | [Architecture](Architecture) | Technology stack, project structure, database schema |
 | [Development and Testing](Development-and-Testing) | Code conventions, tests, CI, linting |
 

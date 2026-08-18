@@ -8,5 +8,6 @@
 * [Dashboard](Dashboard)
 * [Authentication and Security](Authentication-and-Security)
 * [Settings](Settings)
+* [MCP Server](MCP-Server)
 * [Architecture](Architecture)
 * [Development and Testing](Development-and-Testing)

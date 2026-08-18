@@ -98,6 +98,10 @@ volumes:
   certs:
 ```
 
+## MCP server (AI agent integration)
+
+Biglins can be driven by AI agents (Claude, etc.) via [MCP](https://modelcontextprotocol.io/) — creating customers, estimations, and invoices, and sending them by email. Local (desktop app) and Docker deployments use different transports; see [MCP Server](MCP-Server) for setup and client configuration.
+
 ## Issuer data for the PDF
 
 The data of the entity issuing invoices (name, VAT number, address, IBAN, logo) is managed from within the app itself, under **Companies** (`/companies`) — no longer via a configuration file. On first run, create at least one company from the UI; the first one created automatically becomes the default, preselected when creating a new invoice. See [Companies](Companies) for details.

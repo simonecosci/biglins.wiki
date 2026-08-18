@@ -15,3 +15,7 @@ Password, 2FA, and passkeys — see [Authentication and Security](Authentication
 ## Appearance (`/settings/appearance`)
 
 Interface theme: **light**, **dark**, or **automatic** (based on system preferences).
+
+## API Tokens (`/settings/api-tokens`)
+
+Create and revoke personal access tokens used to authenticate AI agents connecting to the [MCP server](MCP-Server) over HTTP (Docker/web deployments only — the desktop app's local MCP transport needs no token). A token's plaintext value is shown once, at creation time.
