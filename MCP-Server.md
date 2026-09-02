@@ -2,12 +2,13 @@
 
 Biglins exposes an [MCP](https://modelcontextprotocol.io/) (Model Context Protocol) server so AI agents — Claude, or any MCP-compatible client — can work with your data directly: listing and creating customers, listing and creating estimations, listing and creating invoices, and sending an invoice or estimation by email.
 
-There is no per-user tenancy in Biglins (see [Companies](Companies)): every tool takes an explicit `company_id` argument, and any authenticated user or valid token can act on any company in the database, the same as a logged-in browser session can today.
+There is no per-user tenancy in Biglins (see [Companies](Companies)): every tool except `list_companies` takes an explicit `company_id` argument, and any authenticated user or valid token can act on any company in the database, the same as a logged-in browser session can today.
 
 ## Available tools
 
 | Tool | Description |
 |---|---|
+| `list_companies` | List the companies in the database, to find the `company_id` the other tools need |
 | `list_customers` | List customers for a company, optionally filtered by name/email |
 | `create_customer` | Create a customer |
 | `list_estimations` | List estimations for a company |
@@ -43,6 +44,12 @@ Or point an MCP client (Claude Desktop, Claude Code, etc.) at it, using the app'
 }
 ```
 
+In Claude Code the equivalent one-liner is (use the absolute path to `artisan`, since the server inherits the directory Claude Code was started in):
+
+```bash
+claude mcp add biglins --scope user -- php /path/to/biglins/artisan mcp:start biglins
+```
+
 ## Docker / web deployment (HTTP + API token)
 
 A Docker deployment can be reachable over the internet, so the web transport is protected by a personal access token instead. The endpoint is:
@@ -71,6 +78,24 @@ Send the token as a bearer token in the `Authorization` header:
   }
 }
 ```
+
+#### Claude Code
+
+From a terminal, add the server with the `claude mcp` command instead of editing a file by hand:
+
+```bash
+claude mcp add --transport http biglins https://your-domain.example/mcp/biglins \
+  --scope user \
+  --header "Authorization: Bearer <your-api-token>"
+```
+
+- `--scope user` (`-s user`) makes the server available in every project on your machine. Use `--scope project` to write a `.mcp.json` in the current repository and share the configuration with your team — in that case do **not** commit the token, use `--header "Authorization: Bearer ${BIGLINS_MCP_TOKEN}"` and set the environment variable locally.
+- Check the connection with `claude mcp list`, or with `/mcp` inside a Claude Code session.
+- Remove it again with `claude mcp remove biglins`.
+
+#### Claude Desktop
+
+Claude Desktop reads the JSON above from its own configuration file: **Settings → Developer → Edit Config** (`claude_desktop_config.json`). Restart the app after saving.
 
 ### 3. Revoking a token
 
